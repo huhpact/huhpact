@@ -2,11 +2,12 @@
 const $=s=>document.querySelector(s),C=funnelCountries,S=funnelShapes,FONT='Inter,system-ui,sans-serif';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ı/g,'i').replace(/[’'`´.\-–]/g,' ').replace(/\s+/g,' ').trim();
 const cfg={mode:'single',single:'FR',multi:new Set(['FR']),diff:'med',rounds:10};
-const DIFF={easy:{a:[24,34],l:[.35,.6],min:4,max:999,h:'Breiter Trichter, Städte als Orientierungspunkte sichtbar.'},med:{a:[12,19],l:[.25,.45],min:2,max:12,h:'Schmaler Trichter, keine Orientierungspunkte.'},hard:{a:[6,10],l:[.14,.28],min:1,max:3,h:'Sehr schmal und kurz – meist nur wenige richtige Städte.'}};
+const DIFF={easy:{a:[17,25],min:4,max:999,h:'Breiter Trichter bis zum Landesende, Städte als Orientierungspunkte sichtbar.'},med:{a:[9,14],min:2,max:25,h:'Schmalerer Trichter, keine Orientierungspunkte.'},hard:{a:[4,7],min:1,max:8,h:'Sehr schmaler Trichter – nur wenige richtige Städte.'}};
 const codes=Object.keys(C).sort((a,b)=>C[a].n.localeCompare(C[b].n,'de'));
-const GR=[['eu','Europa'],['world','Weltweit']];
+const GR=[['eu','Europa'],['as','Asien'],['af','Afrika'],['na','Nord- & Mittelamerika'],['sa','Südamerika'],['oc','Ozeanien']];
+const PRE={eu:['eu'],as:['as'],af:['af'],am:['na','sa'],oc:['oc']};
 const total=codes.reduce((a,c)=>a+C[c].c.length,0);
-$('#stat').textContent=codes.length+' Länder · '+total.toLocaleString('de-DE')+' Städte ab 50.000 Einwohnern';
+$('#stat').textContent=codes.length+' Länder · '+total.toLocaleString('de-DE')+' Städte ab 20.000 Einwohnern';
 
 // ---------- Setup ----------
 const sel=$('#selC'),chips=$('#chips');
@@ -14,7 +15,7 @@ GR.forEach(([g,l])=>{const og=document.createElement('optgroup');og.label=l;code
  const h=document.createElement('div');h.className='cg';h.textContent=l;chips.append(h);
  codes.filter(c=>C[c].g===g).forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=C[c].n;b.dataset.c=c;b.onclick=()=>{cfg.multi.has(c)?cfg.multi.delete(c):cfg.multi.add(c);syncUI()};chips.append(b)})});
 sel.value='FR';sel.onchange=()=>cfg.single=sel.value;
-document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const p=b.dataset.p;cfg.multi=new Set(codes.filter(c=>p==='all'||(p!=='none'&&C[c].g===p)));syncUI()});
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const p=b.dataset.p;cfg.multi=new Set(codes.filter(c=>p==='all'||(p!=='none'&&PRE[p].includes(C[c].g))));syncUI()});
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;cfg[k]=k==='rounds'?+b.dataset.v:b.dataset.v;syncUI()});
 function syncUI(){
  document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(cfg[s.dataset.k])===b.dataset.v)));
@@ -52,7 +53,7 @@ function makeFunnel(g,d){
  for(let o=0;o<40;o++){
   const origin=cs[Math.random()*cs.length|0];
   for(let t=0;t<120;t++){
-   const k=1+t/80,th=Math.random()*2*Math.PI,al=Math.min(R(d.a)*k,45)*Math.PI/180,L=R(d.l)*g.size*k;
+   const k=1+t/80,th=Math.random()*2*Math.PI,al=Math.min(R(d.a)*k,45)*Math.PI/180,L=g.size*1.05;
    const inside=cs.filter(c=>c!==origin&&inF(origin,c,th,al,L));
    if(inside.length>=need&&inside.length<=d.max)return{origin,th,al,L,inside};
   }
@@ -115,7 +116,7 @@ function renderSug(){
  }
  res.sort((a,b)=>a[0]-b[0]||b[1].pop-a[1].pop);
  items=res.slice(0,7);hi=0;sug.hidden=false;
- if(!items.length){const d=document.createElement('div');d.className='muted';d.textContent='Keine Stadt gefunden (nur Städte ab 50.000 Einwohnern).';sug.append(d);return}
+ if(!items.length){const d=document.createElement('div');d.className='muted';d.textContent='Keine Stadt gefunden (nur Städte ab 20.000 Einwohnern).';sug.append(d);return}
  items.forEach(([sc,c],i)=>{
   const b=document.createElement('button');b.type='button';if(!i)b.className='hi';
   const a=document.createElement('span');a.textContent=c.n+((sc===1||sc===4)&&c.alt?' ('+c.alt.split('|')[0]+')':'');
@@ -148,13 +149,13 @@ function draw(){
  path();ctx.fillStyle=v('--map');ctx.fill('evenodd');
  const [ax,ay]=T(f.origin),L=Math.max(.01,f.L*s*prog);
  ctx.save();path();ctx.clip('evenodd');
- const gr=ctx.createRadialGradient(ax,ay,0,ax,ay,Math.max(L,1));
+ const gr=ctx.createRadialGradient(ax,ay,0,ax,ay,Math.max(L*.85,1));
  gr.addColorStop(0,`rgba(${ar},.6)`);gr.addColorStop(1,`rgba(${ar},.14)`);
  ctx.beginPath();ctx.moveTo(ax,ay);ctx.arc(ax,ay,L,-f.th-f.al,-f.th+f.al);ctx.closePath();
  ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle=`rgba(${ar},.9)`;ctx.lineWidth=1.3;ctx.stroke();ctx.restore();
  path();ctx.strokeStyle=v('--mapline');ctx.lineWidth=1;ctx.lineJoin='round';ctx.stroke();
  const dot=(c,r,fill,ring)=>{const[x,y]=T(c);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();if(ring){ctx.lineWidth=2;ctx.strokeStyle=ring;ctx.stroke()}};
- if(cfg.diff==='easy'||R.done)g.cities.forEach(c=>dot(c,2,v('--muted')+'99'));
+ if(R.done)g.cities.forEach(c=>dot(c,g.cities.length>300?1.5:2,v('--muted')+'99'));else if(cfg.diff==='easy')g.cities.slice(0,150).forEach(c=>dot(c,2,v('--muted')+'99'));
  const boxes=[];
  const label=(c,bold,col)=>{
   const[x,y]=T(c);ctx.font=(bold?'600 13px ':'500 11.5px ')+FONT;const w=ctx.measureText(c.n).width;
@@ -163,7 +164,7 @@ function draw(){
  };
  if(R.done){
   const top=[...f.inside].sort((a,b)=>b.pop-a.pop);
-  f.inside.forEach(c=>dot(c,4.5,v('--accent'),v('--map')));
+  f.inside.forEach(c=>dot(c,f.inside.length>60?3:4.5,v('--accent'),v('--map')));
   if(R.guess)dot(R.guess,6,R.ok?v('--accent'):v('--bad'),v('--text'));
  }
  const[ox2,oy2]=[ax,ay];
