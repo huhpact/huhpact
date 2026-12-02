@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nachbarreise – Geo-Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<section id="setup" class="screen"><div class="card">
+ <div class="eyebrow">Geo-Quiz</div><h1>Nachbarreise</h1>
+ <p class="lead">Reise von Land zu Land, immer über eine gemeinsame Landgrenze, und erreiche das Ziel mit möglichst wenigen Grenzübertritten.</p>
+ <span class="lbl">Regionen</span>
+ <div class="chips" id="cats"></div>
+ <div class="hint" id="catHint"></div>
+ <span class="lbl">Schwierigkeit</span>
+ <div class="seg" data-k="diff"><button data-v="easy">Leicht</button><button data-v="med">Mittel</button><button data-v="hard">Schwer</button></div>
+ <div class="hint" id="dh"></div>
+ <span class="lbl">Runden</span>
+ <div class="seg" data-k="rounds"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button></div>
+ <button class="primary" id="go">Reise starten</button>
+ <p class="foot" id="stat"></p>
+</div></section>
+
+<section id="game" class="screen" hidden>
+ <div class="top"><button class="ghost" id="back">← Setup</button><span class="sp"></span><span id="rn"></span><span>Ø <b id="avg">–</b></span></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="prompt"><div><small>Start</small><b id="from"></b></div><span class="arr">→</span><div class="to"><small>Ziel</small><b id="to"></b></div></div>
+ <div class="mapwrap" id="mapwrap">
+  <canvas id="cv"></canvas>
+  <div class="mv">Züge <b id="mv">0</b><span id="lim"></span></div>
+  <div class="zoom"><button id="zi" aria-label="Vergrößern">+</button><button id="zo" aria-label="Verkleinern">−</button><button id="zf" aria-label="Ansicht zurücksetzen">⌖</button></div>
+ </div>
+ <div class="dock">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="msg" id="msg"></div>
+  <div id="ctl">
+   <div class="inwrap"><div id="sug" hidden></div><div class="in"><input id="q" placeholder="Land suchen …" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" id="trav" disabled>Reisen →</button></div></div>
+   <div class="acts" style="margin-top:8px"><button class="ghost" id="undo">Rückgängig</button><button class="ghost" id="tip">Tipp</button><button class="ghost" id="giveup">Aufgeben</button></div>
+  </div>
+  <div class="fbx" id="fb" hidden><div class="pct" id="pct"></div><p id="ft"></p><button class="primary" id="nx">Weiter</button></div>
+ </div>
+</section>
+
+<section id="result" class="screen" hidden><div class="card">
+ <div class="eyebrow">Ergebnis</div>
+ <div class="big" id="rs"></div><p class="lead" id="rt"></p>
+ <div class="stats" id="rst"></div>
+ <div class="list" id="rl"></div>
+ <div class="rowb"><button class="primary" id="again">Nochmal</button><button class="ghost" id="tosetup">Zum Setup</button></div>
+</div></section>
+
+</div>
+<script src="nachbar-daten.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

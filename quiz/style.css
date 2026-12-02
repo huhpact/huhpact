@@ -1451,3 +1451,34 @@ input[type="range"].quiz-range::-webkit-slider-thumb:hover { transform: scale(1.
   .fq-t2 { animation-delay:.15s; } .fq-t3 { animation-delay:.3s; }
   @keyframes fqSlide { 0%,12% { transform:translateX(90px); } 55%,88% { transform:translateX(178px); } 100% { transform:translateX(90px); } }
 }
+
+/* Nachbarreise-Illustration */
+.nb-c { fill:var(--bg-card); stroke:var(--border-strong); stroke-width:1.2; stroke-linejoin:round; }
+.nb-c.nb-t { fill:rgba(var(--accent-rgb),.14); }
+.nb-route { stroke:var(--accent); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:3 6; }
+.nb-s { fill:var(--text-primary); stroke:var(--bg-card); stroke-width:2; }
+.nb-p { fill:var(--accent); }
+.nb-g { fill:var(--accent); stroke:var(--bg-card); stroke-width:2; }
+.nb-dot { fill:var(--accent); opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .nb-route { animation:nbDash 1.6s linear infinite; }
+  @keyframes nbDash { to { stroke-dashoffset:-18; } }
+  .nb-dot { offset-path:path("M72 88 L128 76 L186 72 L262 88"); offset-rotate:0deg; animation:nbMove 4s ease-in-out infinite; }
+  @keyframes nbMove { 0% { offset-distance:0%; opacity:0; } 10% { opacity:.9; } 85% { offset-distance:100%; opacity:.9; } 100% { offset-distance:100%; opacity:0; } }
+}
+
+/* Entfernung-Illustration */
+.en-l { fill:var(--bg-card); stroke:var(--border-strong); stroke-width:1.2; }
+.en-arc { stroke:var(--accent); stroke-width:2.4; stroke-linecap:round; stroke-dasharray:4 7; }
+.en-pin { fill:var(--text-primary); stroke:var(--bg-card); stroke-width:2; }
+.en-pin.en-t { fill:var(--accent); }
+.en-hole { fill:var(--bg-card); }
+.en-ruler rect { fill:var(--bg-card); stroke:var(--border-strong); stroke-width:1.2; }
+.en-ruler path { stroke:var(--text-muted); stroke-width:1.2; fill:none; }
+.en-km { font:650 15px Inter,system-ui,sans-serif; fill:var(--text-primary); }
+@media (prefers-reduced-motion:no-preference) {
+  .en-arc { animation:enDash 1.8s linear infinite; }
+  @keyframes enDash { to { stroke-dashoffset:-22; } }
+  .en-pin.en-t { animation:enBob 3.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+  @keyframes enBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+}
