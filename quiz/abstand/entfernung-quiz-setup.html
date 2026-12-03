@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entfernung schätzen – Geo-Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="entfernung-quiz.css">
+</head>
+<body>
+<div id="app">
+
+<section id="setup" class="screen"><div class="card">
+ <div class="eyebrow">Geo-Quiz</div><h1>Entfernung schätzen</h1>
+ <p class="lead">Zwei Städte, ein Regler: Wie viele Kilometer liegen dazwischen (Luftlinie)?</p>
+ <span class="lbl">Modus</span>
+ <div class="seg" data-k="mode"><button data-v="single">Ein Land</button><button data-v="multi">Mehrere Länder</button></div>
+ <div id="pSingle" style="margin-top:10px"><select id="selC"></select></div>
+ <div id="pMulti" style="margin-top:10px" hidden>
+  <div class="presets"><button class="ghost" data-p="eu">Europa</button><button class="ghost" data-p="as">Asien</button><button class="ghost" data-p="af">Afrika</button><button class="ghost" data-p="am">Amerika</button><button class="ghost" data-p="oc">Ozeanien</button><button class="ghost" data-p="all">Alle</button><button class="ghost" data-p="none">Keine</button></div>
+  <div class="chips sc" id="chips"></div><div class="hint" id="cnt"></div>
+ </div>
+ <span class="lbl">Schwierigkeit</span>
+ <div class="seg" data-k="diff"><button data-v="easy">Leicht</button><button data-v="med">Mittel</button><button data-v="hard">Schwer</button></div>
+ <div class="hint" id="dh"></div>
+ <span class="lbl">Runden</span>
+ <div class="seg" data-k="rounds"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button></div>
+ <button class="primary" id="go">Quiz starten</button>
+ <p class="foot" id="stat"></p>
+</div></section>
+
+<section id="game" class="screen" hidden>
+ <div class="top"><button class="ghost" id="back">← Setup</button><span class="sp"></span><span id="rn"></span><span>Ø <b id="avg">–</b></span></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="prompt"><div><small>Von</small><b id="from"></b><i id="fromc"></i></div><span class="arr">→</span><div class="to"><small>Nach</small><b id="to"></b><i id="toc"></i></div></div>
+ <div class="mapwrap"><canvas id="cv"></canvas><div class="blind" id="blind"><small>Luftlinie in Kilometern</small><b>? km</b><small>Auf der Schwer-Stufe gibt es keine Karte.</small></div></div>
+ <div class="dock">
+  <div class="ctl" id="ctl">
+   <div class="val"><input id="num" type="number" inputmode="numeric" min="1" step="1" aria-label="Entfernung in Kilometern"><span>km</span></div>
+   <div class="sl"><button id="m5" aria-label="5 Prozent weniger">−5%</button><input id="rg" type="range" min="0" max="1000" step="1" aria-label="Entfernung"><button id="p5" aria-label="5 Prozent mehr">+5%</button></div>
+   <div class="ticks" id="ticks"></div>
+   <button class="primary" id="ok">Bestätigen</button>
+  </div>
+  <div class="fbx" id="fb" hidden>
+   <div class="pct" id="pct"></div><p id="ft"></p><button class="primary" id="nx">Weiter</button>
+   <div class="bars"><div class="br me"><span>Dein Tipp</span><u><i id="bm"></i></u><em id="bmv"></em></div><div class="br tr"><span>Wirklich</span><u><i id="bt"></i></u><em id="btv"></em></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen" hidden><div class="card">
+ <div class="eyebrow">Ergebnis</div>
+ <div class="big" id="rs"></div><p class="lead" id="rt"></p>
+ <div class="stats" id="rst"></div>
+ <div class="list" id="rl"></div>
+ <div class="rowb"><button class="primary" id="again">Nochmal</button><button class="ghost" id="tosetup">Zum Setup</button></div>
+</div></section>
+
+</div>
+<script src="entfernung-staedte.js"></script>
+<script src="entfernung-grenzen.js"></script>
+<script src="entfernung-quiz.js"></script>
+</body>
+</html>
