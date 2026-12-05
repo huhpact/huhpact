@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Länder-Puzzle – Geo-Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="laender-puzzle-quiz.css">
+</head>
+<body>
+<div id="app">
+
+<section id="setup" class="screen"><div class="card">
+ <div class="eyebrow">Geo-Quiz</div><h1>Länder-Puzzle</h1>
+ <p class="lead">Ziehe die Länderumrisse an die richtige Stelle der Karte. Je genauer Lage (und bei „Schwer“ auch Drehung), desto mehr Punkte.</p>
+ <span class="lbl">Region</span>
+ <div class="chips" id="regs"></div>
+ <span class="lbl">Schwierigkeit</span>
+ <div class="seg" data-k="diff"><button data-v="easy">Leicht</button><button data-v="med">Mittel</button><button data-v="hard">Schwer</button></div>
+ <div class="hint" id="dh"></div>
+ <span class="lbl">Puzzles</span>
+ <div class="seg" data-k="puzzles"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
+ <div class="hint" id="ph"></div>
+ <button class="primary" id="go">Puzzle starten</button>
+ <p class="foot" id="stat"></p>
+</div></section>
+
+<section id="game" class="screen" hidden>
+ <div class="top"><button class="ghost" id="back">← Setup</button><span class="sp"></span><span id="rn"></span><span>Ø <b id="avg">–</b></span></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="hd"><h2 id="ttl"></h2><span id="sub"></span></div>
+ <div class="mapwrap" id="mapwrap"><canvas id="cv"></canvas></div>
+ <div class="dock">
+  <div class="tray" id="tray"></div>
+  <div class="tools"><button class="ghost" id="rl" aria-label="Teil nach links drehen">↺ Drehen</button><button class="ghost" id="rr" aria-label="Teil nach rechts drehen">Drehen ↻</button><button class="ghost" id="rs">Alle zurück</button><span class="sp"></span><small id="hintTxt"></small></div>
+  <button class="primary" id="chk">Prüfen</button>
+  <div class="fbx" id="fb" hidden><div class="pct" id="pct"></div><p id="ft"></p><button class="primary" id="nx">Weiter</button></div>
+ </div>
+</section>
+
+<section id="result" class="screen" hidden><div class="card">
+ <div class="eyebrow">Ergebnis</div>
+ <div class="big" id="rsum"></div><p class="lead" id="rt"></p>
+ <div class="stats" id="rst"></div>
+ <div class="list" id="rlst"></div>
+ <div class="rowb"><button class="primary" id="again">Nochmal</button><button class="ghost" id="tosetup">Zum Setup</button></div>
+</div></section>
+
+</div>
+<script src="laender-puzzle-daten.js"></script>
+<script src="laender-puzzle-quiz.js"></script>
+</body>
+</html>

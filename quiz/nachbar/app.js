@@ -17,9 +17,12 @@ codes.forEach(cc=>{const sh=N[cc].s,polys=sh.type==='Polygon'?[sh.coordinates]:s
   B=[Math.min(B[0],b[0]),Math.min(B[1],b[1]),Math.max(B[2],b[2]),Math.max(B[3],b[3])];if(o.a>ba){ba=o.a;best=o}return o});
  G[cc]={polys:pl,label:best.c,b:B}});
 let K=.7;
-function buildPaths(){codes.forEach(cc=>{const p=new Path2D();G[cc].polys.forEach(pl=>pl.rings.forEach(r=>{r.forEach(([x,y],i)=>i?p.lineTo(x*K,y):p.moveTo(x*K,y));p.closePath()}));G[cc].path=p})}
+function buildPaths(){codes.forEach(cc=>{const p=new Path2D(),ov=G[cc].b[2]>180;G[cc].polys.forEach(pl=>pl.rings.forEach(r=>{
+ r.forEach(([x,y],i)=>i?p.lineTo(x*K,y):p.moveTo(x*K,y));p.closePath();
+ if(ov){r.forEach(([x,y],i)=>i?p.lineTo((x-360)*K,y):p.moveTo((x-360)*K,y));p.closePath()}}));G[cc].path=p})} // Ränder jenseits 180° erscheinen zusätzlich am linken Kartenrand
 const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
-function countryAt(lon,lat){let hit=null,ha=1e9;for(const cc of codes){const b=G[cc].b;if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;
+function countryAt(lon,lat){return countryAt1(lon,lat)||(lon<-100?countryAt1(lon+360,lat):null)}
+function countryAt1(lon,lat){let hit=null,ha=1e9;for(const cc of codes){const b=G[cc].b;if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;
  for(const p of G[cc].polys){if(lon<p.b[0]||lon>p.b[2]||lat<p.b[1]||lat>p.b[3])continue;if(inRing(p.rings[0],lon,lat)&&p.a<ha){ha=p.a;hit=cc}}}return hit}
 
 /* ---------- Graph ---------- */

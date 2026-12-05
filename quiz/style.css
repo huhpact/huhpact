@@ -1482,3 +1482,21 @@ input[type="range"].quiz-range::-webkit-slider-thumb:hover { transform: scale(1.
   .en-pin.en-t { animation:enBob 3.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
   @keyframes enBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
 }
+
+/* Puzzle- und Höher-oder-Tiefer-Illustrationen */
+.pz-c { fill:var(--bg-card); stroke:var(--border-strong); stroke-width:1.2; stroke-linejoin:round; }
+.pz-h { fill:none; stroke:var(--accent); stroke-width:1.6; stroke-dasharray:4 5; stroke-linejoin:round; }
+.pz-p { fill:rgba(var(--accent-rgb),.28); stroke:var(--accent); stroke-width:1.6; transform:translate(120px,92px); }
+.pz-p path { fill:inherit; stroke:inherit; stroke-linejoin:round; }
+.ht-c { fill:var(--bg-card); stroke:var(--border-strong); stroke-width:1.2; }
+.ht-c.ht-w { stroke:var(--accent); fill:rgba(var(--accent-rgb),.10); }
+.ht-t { font:650 17px Inter,system-ui,sans-serif; fill:var(--text-primary); }
+.ht-s { font:500 12px Inter,system-ui,sans-serif; fill:var(--text-muted); }
+.ht-v { font:650 11px Inter,system-ui,sans-serif; fill:var(--text-muted); letter-spacing:.1em; }
+.ht-a { fill:var(--accent); }
+@media (prefers-reduced-motion:no-preference) {
+  .pz-p { animation:pzMove 5s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes pzMove { 0%,10% { transform:translate(246px,128px) rotate(24deg); } 50%,85% { transform:translate(120px,92px) rotate(0deg); } 100% { transform:translate(246px,128px) rotate(24deg); } }
+  .ht-a { animation:htUp 2.4s ease-in-out infinite; }
+  @keyframes htUp { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+}
