@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Länderformen – Setup</title>
+    <link rel="stylesheet" href="globe-quiz.css">
+    <link rel="icon" type="image/png" href="/quiz/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/quiz/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/quiz/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/quiz/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Quizzy" />
+    <link rel="manifest" href="/quiz/favicon/site.webmanifest" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="back" href="/quiz/index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Zurück
+        </a>
+    </header>
+
+    <main class="setup">
+        <section class="hero">
+            <h2>Länderformen auf dem Globus</h2>
+            <p>Der gewählte Kontinent ist komplett leer, nur die anderen zeigen Ländergrenzen zur Orientierung. Ein Punkt markiert die Hauptstadt, du zeichnest ein Land nach dem anderen. Deine Zeichnungen bleiben stehen, ausgewertet wird erst am Ende.</p>
+        </section>
+
+        <section class="panel">
+            <h3>Kontinente <button id="toggle-all" type="button">Alle auswählen</button></h3>
+            <div class="cont-grid" id="cont-grid"></div>
+            <p class="note">Du kannst auch nur einen Kontinent wählen. Russland zählt zu Europa, die Türkei zu Asien.</p>
+        </section>
+
+        <section class="panel">
+            <h3>Reihenfolge</h3>
+            <div class="seg2" id="order-seg">
+                <button type="button" data-order="random" aria-pressed="true">Zufällig</button>
+                <button type="button" data-order="free" aria-pressed="false">Frei wählen</button>
+            </div>
+            <p class="seg2-desc" id="order-desc"></p>
+        </section>
+
+        <section class="panel">
+            <h3>Optionen</h3>
+            <div class="row">
+                <div>
+                    <b>Kleinstaaten einbeziehen</b>
+                    <small>Länder unter 3.000 km² (z. B. Malta, Monaco, Malediven) sind kaum zu zeichnen.</small>
+                </div>
+                <button class="switch" id="sw-small" type="button" role="switch" aria-pressed="false" aria-label="Kleinstaaten einbeziehen"></button>
+            </div>
+            <div class="row">
+                <div>
+                    <b>Hauptstadtnamen immer anzeigen</b>
+                    <small>Sonst wird nur die Hauptstadt des aktuellen Landes beschriftet.</small>
+                </div>
+                <button class="switch" id="sw-labels" type="button" role="switch" aria-pressed="false" aria-label="Hauptstadtnamen immer anzeigen"></button>
+            </div>
+        </section>
+
+        <div class="start-bar">
+            <button class="btn btn-primary" id="start" type="button">Starten</button>
+        </div>
+    </main>
+
+    <script src="globe-quiz-data.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        var NAMES = globeData.continents;
+        var ORDER_DESC = {
+            random: 'Die Länder kommen in zufälliger Reihenfolge. Du arbeitest sie nacheinander ab.',
+            free: 'Du suchst dir die Länder selbst aus: über die Liste unten oder per Tipp auf einen Hauptstadt-Punkt.'
+        };
+        var selected = { eu: true };
+        var order = 'random', small = false, labels = false;
+
+        var grid = document.getElementById('cont-grid');
+        var startBtn = document.getElementById('start');
+        var allBtn = document.getElementById('toggle-all');
+
+        function count(c) {
+            return globeData.countries.filter(function (x) { return x.c === c && (small || !x.s); }).length;
+        }
+        function total() {
+            return Object.keys(selected).filter(function (k) { return selected[k]; })
+                .reduce(function (a, c) { return a + count(c); }, 0);
+        }
+
+        function renderConts() {
+            grid.innerHTML = '';
+            Object.keys(NAMES).forEach(function (c) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cont';
+                b.setAttribute('aria-pressed', selected[c] ? 'true' : 'false');
+                b.innerHTML = '<span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' +
+                              '<b>' + NAMES[c] + '</b><small>' + count(c) + ' Länder</small>';
+                b.addEventListener('click', function () { selected[c] = !selected[c]; update(); });
+                grid.appendChild(b);
+            });
+        }
+
+        function update() {
+            renderConts();
+            var n = total();
+            var any = Object.keys(selected).some(function (k) { return selected[k]; });
+            startBtn.disabled = !any || n === 0;
+            startBtn.textContent = any ? 'Starten · ' + n + ' Länder' : 'Wähle mindestens einen Kontinent';
+            var allOn = Object.keys(NAMES).every(function (k) { return selected[k]; });
+            allBtn.textContent = allOn ? 'Alle abwählen' : 'Alle auswählen';
+            document.getElementById('order-desc').textContent = ORDER_DESC[order];
+        }
+
+        allBtn.addEventListener('click', function () {
+            var allOn = Object.keys(NAMES).every(function (k) { return selected[k]; });
+            Object.keys(NAMES).forEach(function (k) { selected[k] = !allOn; });
+            update();
+        });
+
+        document.querySelectorAll('#order-seg button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                order = b.dataset.order;
+                document.querySelectorAll('#order-seg button').forEach(function (x) {
+                    x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+                });
+                update();
+            });
+        });
+
+        function bindSwitch(id, set) {
+            var el = document.getElementById(id);
+            el.addEventListener('click', function () {
+                var on = el.getAttribute('aria-pressed') !== 'true';
+                el.setAttribute('aria-pressed', on ? 'true' : 'false');
+                set(on);
+                update();
+            });
+        }
+        bindSwitch('sw-small', function (v) { small = v; });
+        bindSwitch('sw-labels', function (v) { labels = v; });
+
+        startBtn.addEventListener('click', function () {
+            var conts = Object.keys(selected).filter(function (k) { return selected[k]; });
+            if (!conts.length) return;
+            sessionStorage.setItem('globeConts', JSON.stringify(conts));
+            sessionStorage.setItem('globeOrder', order);
+            sessionStorage.setItem('globeSmall', small ? '1' : '0');
+            sessionStorage.setItem('globeLabels', labels ? '1' : '0');
+            window.location.href = 'globe-quiz.html';
+        });
+
+        update();
+    })();
+    </script>
+</body>
+</html>

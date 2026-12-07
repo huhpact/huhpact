@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Länderformen</title>
+    <link rel="stylesheet" href="globe-quiz.css">
+    <link rel="icon" type="image/png" href="/quiz/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/quiz/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/quiz/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/quiz/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Quizzy" />
+    <link rel="manifest" href="/quiz/favicon/site.webmanifest" />
+</head>
+<body>
+<div class="page">
+    <header class="topbar">
+        <a class="back" href="globe-quiz-setup.html" aria-label="Zurück zum Setup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Setup
+        </a>
+        <h1>Länderformen</h1>
+        <span class="grow"></span>
+        <button class="btn" id="finish" type="button">Auswerten</button>
+        <div class="stat"><b id="st-done">0/0</b><span>Gespeichert</span></div>
+        <div class="stat hidden" id="st-score-wrap"><b id="st-score">0</b><span>Punkte</span></div>
+    </header>
+
+    <main class="stage">
+        <div class="globe-wrap" id="wrap">
+            <div class="loading" id="loading">Globus wird geladen …</div>
+            <canvas id="base"></canvas>
+            <canvas id="fx" aria-label="Globus. Ziehen zum Drehen, im Zeichenmodus mit einem Finger zeichnen."></canvas>
+
+            <div class="hud task" id="task"></div>
+
+            <div class="hud tools" id="tools">
+                <button class="icon-btn" id="m-hand" type="button" aria-pressed="false" aria-label="Drehen" title="Drehen (H)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.4 16a2 2 0 0 1 3.2-2.4L8 15"/></svg>
+                </button>
+                <button class="icon-btn" id="m-pen" type="button" aria-pressed="true" aria-label="Zeichnen" title="Zeichnen (D)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <div class="sep"></div>
+                <button class="icon-btn" id="z-in" type="button" aria-label="Hineinzoomen" title="Zoom +">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="icon-btn" id="z-out" type="button" aria-label="Herauszoomen" title="Zoom −">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="icon-btn" id="z-home" type="button" aria-label="Zur Übersicht" title="Übersicht">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+                </button>
+            </div>
+
+            <div class="hud actions" id="actions">
+                <button class="btn" id="b-undo" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lbl">Rückgängig</span>
+                </button>
+                <button class="btn" id="b-clear" type="button">Löschen</button>
+                <button class="btn" id="b-skip" type="button">Überspringen</button>
+                <button class="btn btn-primary" id="b-save" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Speichern
+                </button>
+                <button class="btn btn-primary" id="b-result" type="button">Ergebnis anzeigen</button>
+            </div>
+
+            <div class="hud toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+
+        <nav class="nav collapsed" id="nav" aria-label="Länder">
+            <button class="nav-bar" id="nav-toggle" type="button" aria-expanded="false">
+                <span class="ttl">Länder<small id="nav-count"></small></span>
+                <span class="cur" id="nav-cur"></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+            <div class="nav-body">
+                <div class="nav-head">
+                    <input id="q" type="search" placeholder="Land suchen …" autocomplete="off" aria-label="Land suchen">
+                    <button class="btn" id="b-rand" type="button">Zufällig</button>
+                </div>
+                <div class="chips" id="chips"></div>
+            </div>
+        </nav>
+    </main>
+</div>
+
+<div class="modal hidden" id="modal">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title">
+        <div class="sheet-head">
+            <h2 id="m-title">Auswertung</h2>
+            <div class="big"><span id="m-score">0</span> <small>/ <span id="m-max">0</span></small></div>
+            <p id="m-sub"></p>
+        </div>
+        <div class="rlist" id="m-list"></div>
+        <div class="sheet-foot">
+            <button class="btn" id="m-back" type="button">Karte ansehen</button>
+            <button class="btn btn-primary" id="m-again" type="button">Neues Spiel</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal hidden" id="busy"><div class="sheet" style="width:auto;padding:22px 28px;text-align:center"><b id="busy-t">Auswertung läuft …</b></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="globe-quiz-data.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* ───────── Einstellungen aus dem Setup ───────── */
+    var CONTS  = safeJSON(sessionStorage.getItem('globeConts'), ['eu']);
+    var ORDER  = sessionStorage.getItem('globeOrder') || 'random';
+    var SMALL  = sessionStorage.getItem('globeSmall') === '1';
+    var LABELS = sessionStorage.getItem('globeLabels') === '1';
+    var COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function safeJSON(s, d) { try { var v = JSON.parse(s); return Array.isArray(v) && v.length ? v : d; } catch (e) { return d; } }
+    function $(id) { return document.getElementById(id); }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    if (typeof d3 === 'undefined') {
+        $('loading').textContent = 'Die Kartenbibliothek (d3) konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
+        return;
+    }
+
+    /* ───────── Spielstand ───────── */
+    var game = globeData.countries
+        .filter(function (c) { return CONTS.indexOf(c.c) >= 0 && (SMALL || !c.s); })
+        .map(function (c) {
+            return { iso: c.i, name: c.n, cap: c.cap, lon: c.lon, lat: c.lat, cont: c.c,
+                     saved: false, strokes: [], score: null, pct: null, rho: null, lab: null, labRho: 0, geo: null };
+        });
+
+    var active = null;      // aktuelles Land
+    var strokes = [];       // Striche des aktuellen Landes (in Bearbeitung)
+    var dirty = false;      // ungespeicherte Änderungen
+    var cur = null;         // laufender Strich
+    var mode = 'draw';      // 'draw' | 'hand'
+    var queue = [];         // Reihenfolge im Zufallsmodus
+    var finished = false;   // Auswertung erfolgt
+    var inspecting = false; // in der Auswertung: Lösung des aktiven Landes anzeigen
+    var filterText = '';
+    var navOpen = false;
+
+    /* ───────── Geometrie ───────── */
+    var geo50 = {}, geo110 = {}, shapeIdx = {};
+    globeData.p50.forEach(function (p) {
+        (geo50[p[0]] = geo50[p[0]] || []).push(p[3]);
+        if (p[2] === 1) { var k = p[1] + '|' + p[0]; (shapeIdx[k] = shapeIdx[k] || []).push(p[3]); }
+    });
+    globeData.p110.forEach(function (p) { (geo110[p[0]] = geo110[p[0]] || []).push(p[1]); });
+    Object.keys(geo50).forEach(function (k) { geo50[k] = { type: 'MultiPolygon', coordinates: geo50[k] }; });
+    Object.keys(geo110).forEach(function (k) { geo110[k] = { type: 'MultiPolygon', coordinates: geo110[k] }; });
+    var ALL_CONTS = ['eu', 'as', 'af', 'na', 'sa', 'oc', 'an'];
+    var graticule = d3.geoGraticule10();
+
+    function shapeOf(g) {
+        if (!g.geo) g.geo = { type: 'MultiPolygon', coordinates: shapeIdx[g.iso + '|' + g.cont] || [] };
+        return g.geo;
+    }
+
+    /* ───────── Canvas / Projektion ───────── */
+    var wrap = $('wrap'), base = $('base'), fx = $('fx');
+    var bctx = base.getContext('2d'), fctx = fx.getContext('2d');
+    var W = 300, H = 300, dpr = 1, hMin = 150, kMin = 100, kMax = 10000;
+    var proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+    var pathB = d3.geoPath(proj, bctx), pathF = d3.geoPath(proj, fctx);
+    var view = { lon: 10, lat: 25, k: 200 };
+    var homeView = { lon: 10, lat: 25, k: 200 };
+    var baseDirty = true, fxDirty = true, lowUntil = 0, anim = null, ready = false;
+
+    function applyProj() { proj.translate([W / 2, H / 2]).scale(view.k).rotate([-view.lon, -view.lat, 0]); }
+    function fitK(rho) {
+        var s = Math.sin(Math.min(Math.max(rho, 0.0015) * 1.15, 1.35));
+        return clamp(0.78 * hMin / s, kMin, kMax);
+    }
+    function resize() {
+        var r = wrap.getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) return;
+        W = r.width; H = r.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [base, fx].forEach(function (cv) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+        hMin = Math.min(W, H) / 2;
+        kMin = hMin * 0.8; kMax = hMin * 220;
+        computeHome();
+        if (!ready) view.k = clamp(hMin * 0.9, kMin, kMax);
+        view.k = clamp(view.k, kMin, kMax);
+        applyProj();
+        baseDirty = true; fxDirty = true;
+    }
+    function computeHome() {
+        var pts = game.map(function (g) { return [g.lon, g.lat]; });
+        var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
+        var rho = 0;
+        pts.forEach(function (p) { rho = Math.max(rho, d3.geoDistance(c, p)); });
+        homeView = { lon: c[0], lat: c[1], k: fitK(rho + 0.12) };
+    }
+    function invalidate(low) { baseDirty = true; fxDirty = true; if (low) lowUntil = performance.now() + 220; }
+
+    /* ───────── Karte zeichnen ───────── */
+    function drawBase(low) {
+        var ctx = bctx;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        var cx = W / 2, cy = H / 2, r = view.k;
+        var geoSet = low ? geo110 : geo50;
+
+        var ag = ctx.createRadialGradient(cx, cy, r * 0.985, cx, cy, r * 1.1);
+        ag.addColorStop(0, 'rgba(110,165,240,.38)'); ag.addColorStop(1, 'rgba(110,165,240,0)');
+        ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, cy, r * 1.1, 0, 6.2832); ctx.fill();
+
+        var og = ctx.createRadialGradient(cx - r * .32, cy - r * .38, r * .08, cx, cy, r * 1.04);
+        og.addColorStop(0, '#f1f9ff'); og.addColorStop(.55, '#cfe6f6'); og.addColorStop(1, '#a9cdea');
+        ctx.beginPath(); pathB({ type: 'Sphere' }); ctx.fillStyle = og; ctx.fill();
+
+        ctx.beginPath(); pathB(graticule);
+        ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 0.7; ctx.stroke();
+
+        // Kontinente: die gewählten bleiben komplett unsichtbar (keine Küste, keine Grenzen),
+        // erst in der Auswertung werden sie grün eingefärbt.
+        ctx.lineJoin = 'round';
+        ALL_CONTS.forEach(function (c) {
+            if (!geoSet[c]) return;
+            var selected = CONTS.indexOf(c) >= 0;
+            if (selected && !finished) return;
+            ctx.beginPath(); pathB(geoSet[c]);
+            ctx.fillStyle = selected ? '#e3f1e8' : '#e4eaf2'; ctx.fill();
+            ctx.strokeStyle = selected ? '#9ccaad' : '#b9c4d3'; ctx.lineWidth = 0.7; ctx.stroke();
+        });
+
+        var sg = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+        sg.addColorStop(0, 'rgba(15,45,95,0)'); sg.addColorStop(.8, 'rgba(15,45,95,.07)'); sg.addColorStop(1, 'rgba(15,45,95,.24)');
+        ctx.beginPath(); pathB({ type: 'Sphere' }); ctx.fillStyle = sg; ctx.fill();
+        var hg = ctx.createRadialGradient(cx - r * .42, cy - r * .5, 0, cx - r * .42, cy - r * .5, r * .75);
+        hg.addColorStop(0, 'rgba(255,255,255,.38)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); pathB({ type: 'Sphere' }); ctx.fill();
+        ctx.beginPath(); pathB({ type: 'Sphere' }); ctx.strokeStyle = 'rgba(47,109,246,.28)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    function visible(lon, lat) { return d3.geoDistance([lon, lat], [view.lon, view.lat]) < 1.52; }
+    function tier(s) { return s >= 70 ? 'good' : s >= 40 ? 'mid' : 'low'; }
+    function dotColor(g) {
+        if (finished) return g.score >= 70 ? '#16a34a' : g.score >= 40 ? '#d97706' : '#dc2626';
+        return g.saved ? '#16a34a' : '#2f6df6';
+    }
+    function hue(g) { var h = 0; for (var i = 0; i < g.iso.length; i++) h = (h * 31 + g.iso.charCodeAt(i) * 7) % 360; return (h * 47) % 360; }
+    function font(px) { return '650 ' + px + 'px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; }
+    function haloText(ctx, text, x, y, px, center) {
+        ctx.font = font(px || 12.5);
+        ctx.textAlign = center ? 'center' : 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(text, x, y);
+        ctx.fillStyle = '#0f1b2d'; ctx.fillText(text, x, y);
+    }
+
+    function drawFx(ts) {
+        var ctx = fctx;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+        // Auswertung: Lösung des angetippten Landes
+        if (finished && inspecting && active) {
+            ctx.beginPath(); pathF(shapeOf(active));
+            ctx.fillStyle = 'rgba(22,163,74,.30)'; ctx.fill();
+            ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2.2; ctx.stroke();
+        }
+
+        // Gespeicherte Zeichnungen aller Länder bleiben stehen
+        game.forEach(function (g) {
+            if (!g.saved || (g === active && !finished)) return;
+            var h = hue(g);
+            g.strokes.forEach(function (s) {
+                ctx.beginPath(); pathF(s.poly);
+                ctx.fillStyle = 'hsla(' + h + ',72%,56%,.24)'; ctx.fill();
+                ctx.strokeStyle = 'hsla(' + h + ',72%,40%,.95)'; ctx.lineWidth = 2; ctx.stroke();
+            });
+        });
+        // aktuelle Zeichnung
+        if (!finished) {
+            strokes.forEach(function (s) {
+                ctx.beginPath(); pathF(s.poly);
+                ctx.fillStyle = 'rgba(79,70,229,.18)'; ctx.fill();
+                ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.8; ctx.stroke();
+            });
+            if (cur && cur.length > 1) {
+                ctx.beginPath(); pathF({ type: 'LineString', coordinates: cur });
+                ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.8; ctx.stroke();
+            }
+        }
+
+        // Namen an den Zeichnungen (nur wenn groß genug)
+        game.forEach(function (g) {
+            if (!g.saved || (g === active && !finished) || !g.lab) return;
+            if (!visible(g.lab[0], g.lab[1])) return;
+            if (view.k * Math.sin(Math.min(g.labRho, 1.5)) < 26) return;
+            var q = proj(g.lab); if (!q) return;
+            haloText(ctx, g.name, q[0], q[1], 11.5, true);
+        });
+
+        // Hauptstadt-Punkte
+        var phase = ((ts || 0) % 1500) / 1500;
+        var order = game.slice().sort(function (a, b) { return (a === active) - (b === active); });
+        order.forEach(function (g) {
+            if (!visible(g.lon, g.lat)) return;
+            var q = proj([g.lon, g.lat]); if (!q) return;
+            var isA = g === active;
+            if (isA && !finished && !REDUCED) {
+                ctx.beginPath(); ctx.arc(q[0], q[1], 8 + 18 * phase, 0, 6.2832);
+                ctx.strokeStyle = 'rgba(255,122,69,' + (0.75 * (1 - phase)).toFixed(3) + ')'; ctx.lineWidth = 2.4; ctx.stroke();
+            }
+            ctx.beginPath(); ctx.arc(q[0], q[1], isA ? 7.5 : 4.6, 0, 6.2832);
+            ctx.fillStyle = isA ? '#ff7a45' : dotColor(g); ctx.fill();
+            ctx.lineWidth = isA ? 2.6 : 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+            if (isA || LABELS) haloText(ctx, g.cap, q[0] + (isA ? 13 : 9), q[1], 12.5, false);
+        });
+    }
+
+    /* ───────── Render-Schleife ───────── */
+    function frame(ts) {
+        requestAnimationFrame(frame);
+        if (!ready || document.hidden) return;
+        if (anim) {
+            var t = clamp((ts - anim.t0) / anim.ms, 0, 1);
+            var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            view.lon = anim.from.lon + anim.dLon * e;
+            view.lat = anim.from.lat + (anim.to.lat - anim.from.lat) * e;
+            var lk = Math.log(anim.from.k) + (Math.log(anim.to.k) - Math.log(anim.from.k)) * e;
+            view.k = clamp(Math.exp(lk) * (1 - anim.arch * Math.sin(Math.PI * t)), kMin, kMax);
+            applyProj(); invalidate(true);
+            if (t >= 1) { var cb = anim.done; anim = null; invalidate(true); if (cb) cb(); }
+        }
+        if (baseDirty) {
+            var low = ts < lowUntil;
+            drawBase(low);
+            baseDirty = low;
+        }
+        var pulsing = active && !finished && !REDUCED && visible(active.lon, active.lat);
+        if (fxDirty || pulsing) { drawFx(ts); fxDirty = false; }
+    }
+
+    function flyTo(to, ms, done) {
+        var from = { lon: view.lon, lat: view.lat, k: view.k };
+        var dLon = ((to.lon - from.lon + 540) % 360) - 180;
+        var dist = d3.geoDistance([from.lon, from.lat], [to.lon, to.lat]);
+        if (REDUCED || ms === 0) {
+            view.lon = to.lon; view.lat = to.lat; view.k = clamp(to.k, kMin, kMax);
+            applyProj(); invalidate(false); if (done) done(); return;
+        }
+        anim = { t0: performance.now(), ms: ms, from: from, to: to, dLon: dLon, arch: Math.min(0.5, dist * 0.45), done: done };
+    }
+
+    /* ───────── Eingabe ───────── */
+    var ptrs = new Map(), gesture = null;
+    function pos(e) { var r = fx.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function toLonLat(p) {
+        var dx = p.x - W / 2, dy = p.y - H / 2;
+        if (dx * dx + dy * dy > view.k * view.k * 0.998) return null;
+        var ll = proj.invert([p.x, p.y]);
+        return ll && isFinite(ll[0]) && isFinite(ll[1]) ? ll : null;
+    }
+    function rotateBy(dx, dy) {
+        var f = 57.2958 / view.k;
+        view.lon -= dx * f;
+        view.lat = clamp(view.lat + dy * f, -88, 88);
+        if (view.lon > 180) view.lon -= 360; if (view.lon < -180) view.lon += 360;
+        applyProj(); invalidate(true);
+    }
+    function zoomBy(factor) { view.k = clamp(view.k * factor, kMin, kMax); applyProj(); invalidate(true); }
+    function canDraw() { return mode === 'draw' && !!active && !finished; }
+
+    fx.addEventListener('pointerdown', function (e) {
+        anim = null;
+        try { fx.setPointerCapture(e.pointerId); } catch (err) {}
+        var p = pos(e);
+        ptrs.set(e.pointerId, p);
+        if (ptrs.size === 1) {
+            var wantsRotate = e.button === 1 || e.button === 2 || !canDraw();
+            if (!wantsRotate) {
+                var ll = toLonLat(p);
+                cur = ll ? [ll] : [];
+                gesture = { type: 'draw', last: p };
+                fx.classList.add('drawing');
+            } else {
+                gesture = { type: 'rotate', last: p, start: p, t0: performance.now(), moved: 0 };
+                fx.classList.add('grabbing');
+            }
+        } else if (ptrs.size === 2) {
+            cur = null; fx.classList.remove('drawing');
+            var a = Array.from(ptrs.values());
+            gesture = { type: 'pinch', d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), cx: (a[0].x + a[1].x) / 2, cy: (a[0].y + a[1].y) / 2 };
+        }
+        fxDirty = true;
+    });
+
+    fx.addEventListener('pointermove', function (e) {
+        if (!ptrs.has(e.pointerId) || !gesture) return;
+        var p = pos(e);
+        ptrs.set(e.pointerId, p);
+        if (gesture.type === 'rotate') {
+            gesture.moved += Math.abs(p.x - gesture.last.x) + Math.abs(p.y - gesture.last.y);
+            rotateBy(p.x - gesture.last.x, p.y - gesture.last.y);
+            gesture.last = p;
+        } else if (gesture.type === 'draw') {
+            var events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+            if (!events.length) events = [e];
+            events.forEach(function (ev) {
+                var q = pos(ev);
+                if (Math.hypot(q.x - gesture.last.x, q.y - gesture.last.y) < 2.5) return;
+                var ll = toLonLat(q);
+                if (ll) { cur.push(ll); gesture.last = q; }
+            });
+            fxDirty = true;
+        } else if (gesture.type === 'pinch' && ptrs.size >= 2) {
+            var a = Array.from(ptrs.values());
+            var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+            var cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2;
+            if (gesture.d > 0 && d > 0) { view.k = clamp(view.k * d / gesture.d, kMin, kMax); applyProj(); }
+            rotateBy(cx - gesture.cx, cy - gesture.cy);
+            gesture.d = d; gesture.cx = cx; gesture.cy = cy;
+        }
+    });
+
+    function endPointer(e) {
+        if (!ptrs.has(e.pointerId)) return;
+        var g = gesture;
+        ptrs.delete(e.pointerId);
+        try { fx.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (g && g.type === 'draw') finishStroke();
+        else if (g && g.type === 'rotate' && e.type === 'pointerup') {
+            if (g.moved < 8 && performance.now() - g.t0 < 400) onTap(pos(e));
+        }
+        if (ptrs.size === 1) {
+            var rest = Array.from(ptrs.values())[0];
+            gesture = { type: 'rotate', last: rest, start: rest, t0: 0, moved: 99 };
+        } else if (ptrs.size === 0) {
+            gesture = null;
+            fx.classList.remove('drawing', 'grabbing');
+            invalidate(true);
+        }
+    }
+    fx.addEventListener('pointerup', endPointer);
+    fx.addEventListener('pointercancel', endPointer);
+    fx.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    fx.addEventListener('wheel', function (e) {
+        e.preventDefault(); anim = null;
+        zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    }, { passive: false });
+
+    function orientPoly(pts) {
+        var ring = pts.slice(); ring.push(pts[0]);
+        var poly = { type: 'Polygon', coordinates: [ring] };
+        if (d3.geoArea(poly) > 2 * Math.PI) { ring.reverse(); poly = { type: 'Polygon', coordinates: [ring] }; }
+        return poly;
+    }
+    function finishStroke() {
+        var pts = cur; cur = null;
+        fx.classList.remove('drawing');
+        if (pts && pts.length >= 8) { strokes.push({ pts: pts, poly: orientPoly(pts) }); dirty = true; }
+        else if (pts && pts.length > 0) toast('Zu kurz – zeichne den Umriss in einem Zug.');
+        updateUI(); fxDirty = true;
+    }
+
+    function onTap(p) {
+        if (!finished && ORDER !== 'free') return;
+        var best = null, bd = 18;
+        game.forEach(function (g) {
+            if (g === active || !visible(g.lon, g.lat)) return;
+            var q = proj([g.lon, g.lat]); if (!q) return;
+            var d = Math.hypot(q[0] - p.x, q[1] - p.y);
+            if (d < bd) { bd = d; best = g; }
+        });
+        if (best) pick(best);
+    }
+    function confirmSwitch() { return window.confirm('Die aktuelle, noch nicht gespeicherte Zeichnung wird verworfen. Wechseln?'); }
+    function pick(g) {
+        if (finished) { inspect(g); return; }
+        if (g === active) return;
+        if (active && dirty && strokes.length && !confirmSwitch()) return;
+        startCountry(g);
+    }
+
+    /* ───────── Werkzeuge ───────── */
+    function setMode(m) {
+        mode = m;
+        $('m-hand').setAttribute('aria-pressed', m === 'hand' ? 'true' : 'false');
+        $('m-pen').setAttribute('aria-pressed', m === 'draw' ? 'true' : 'false');
+        updateUI();
+    }
+    $('m-hand').addEventListener('click', function () { setMode('hand'); });
+    $('m-pen').addEventListener('click', function () { setMode('draw'); });
+    $('z-in').addEventListener('click', function () { flyTo({ lon: view.lon, lat: view.lat, k: view.k * 1.7 }, 260); });
+    $('z-out').addEventListener('click', function () { flyTo({ lon: view.lon, lat: view.lat, k: view.k / 1.7 }, 260); });
+    $('z-home').addEventListener('click', function () { flyTo(homeView, 900); });
+    $('b-undo').addEventListener('click', undo);
+    $('b-clear').addEventListener('click', function () { strokes = []; cur = null; dirty = true; updateUI(); fxDirty = true; });
+    $('b-save').addEventListener('click', save);
+    $('b-skip').addEventListener('click', skip);
+    $('b-result').addEventListener('click', showResults);
+    function undo() { if (active && !finished) { strokes.pop(); dirty = true; updateUI(); fxDirty = true; } }
+
+    window.addEventListener('keydown', function (e) {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        var k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); }
+        else if (k === 'h') setMode('hand');
+        else if (k === 'd') setMode('draw');
+        else if (k === '+' || k === '=') $('z-in').click();
+        else if (k === '-') $('z-out').click();
+        else if (k === 'enter') { if (active && !finished) save(); }
+        else if (k === 'arrowleft') rotateBy(30, 0);
+        else if (k === 'arrowright') rotateBy(-30, 0);
+        else if (k === 'arrowup') rotateBy(0, 30);
+        else if (k === 'arrowdown') rotateBy(0, -30);
+    });
+
+    var toastTimer = null;
+    function toast(msg) {
+        var t = $('toast'); t.textContent = msg; t.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    }
+
+    /* ───────── Spielablauf ───────── */
+    function countryRho(g) {
+        if (g.rho !== null) return g.rho;
+        var geo = shapeOf(g), rho = 0.004, c = [g.lon, g.lat];
+        geo.coordinates.forEach(function (poly) {
+            poly[0].forEach(function (pt) { var d = d3.geoDistance(c, pt); if (d > rho) rho = d; });
+        });
+        g.rho = rho; return rho;
+    }
+
+    function countryK(g) { return fitK(Math.max(countryRho(g), 0.085)); }
+
+    function startCountry(g) {
+        active = g; inspecting = false;
+        strokes = g.saved ? g.strokes.slice() : [];
+        cur = null; dirty = false;
+        queue = queue.filter(function (x) { return x !== g; });
+        setMode('draw');
+        if (ORDER === 'free') setNav(false);
+        flyTo({ lon: g.lon, lat: g.lat, k: countryK(g) }, 1000);
+        updateUI(); updateNav(); fxDirty = true;
+    }
+
+    function nextRandom(exclude) {
+        if (!queue.length) {
+            queue = game.filter(function (g) { return !g.saved && g !== exclude; });
+            for (var i = queue.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = queue[i]; queue[i] = queue[j]; queue[j] = t; }
+        }
+        return queue.shift() || null;
+    }
+
+    function save() {
+        if (!active || finished) return;
+        var ok = strokes.filter(function (s) { return d3.geoArea(s.poly) > 1e-8; });
+        if (!ok.length) { toast('Zeichne zuerst die Umrisse des Landes.'); return; }
+        var g = active;
+        g.strokes = ok; g.saved = true;
+        var all = []; ok.forEach(function (s) { s.pts.forEach(function (p) { all.push(p); }); });
+        g.lab = d3.geoCentroid({ type: 'MultiPoint', coordinates: all });
+        g.labRho = 0.004; all.forEach(function (p) { g.labRho = Math.max(g.labRho, d3.geoDistance(g.lab, p)); });
+        active = null; strokes = []; cur = null; dirty = false;
+        updateStats();
+
+        if (game.every(function (x) { return x.saved; })) { updateUI(); updateNav(); fxDirty = true; flyTo(homeView, 800); setTimeout(evaluate, 700); return; }
+        if (ORDER === 'random') {
+            var n = nextRandom(g);
+            if (n) { startCountry(n); toast(g.name + ' gespeichert'); return; }
+        }
+        updateUI(); updateNav(); fxDirty = true;
+        flyTo(homeView, 800);
+        setNav(true);
+        toast(g.name + ' gespeichert');
+    }
+
+    function skip() {
+        if (!active || finished || ORDER !== 'random') return;
+        var open = game.filter(function (g) { return !g.saved && g !== active; });
+        if (!open.length) { toast('Das ist das letzte Land.'); return; }
+        var g = active;
+        var n = nextRandom(g);
+        if (!n) return;
+        queue.push(g);
+        startCountry(n);
+    }
+
+    $('finish').addEventListener('click', function () {
+        if (finished) return;
+        var missing = game.filter(function (g) { return !g.saved; }).length;
+        if (missing && !window.confirm(missing + ' Länder wurden noch nicht gezeichnet und zählen 0 Punkte. Jetzt auswerten?')) return;
+        evaluate();
+    });
+
+    /* ───────── Auswertung ───────── */
+    function evaluate() {
+        if (finished) return;
+        active = null; strokes = []; cur = null; dirty = false;
+        $('busy').classList.remove('hidden');
+        var i = 0;
+        function chunk() {
+            var t0 = performance.now();
+            while (i < game.length && performance.now() - t0 < 24) {
+                var g = game[i++];
+                if (g.saved) {
+                    var iou = 0;
+                    try { iou = computeIoU(g); } catch (err) { console.error(err); }
+                    g.pct = Math.round(iou * 100);
+                    g.score = Math.round(100 * clamp((iou - 0.15) / 0.6, 0, 1));
+                } else { g.pct = 0; g.score = 0; }
+            }
+            $('busy-t').textContent = 'Auswertung läuft … ' + Math.round(100 * i / game.length) + ' %';
+            if (i < game.length) { setTimeout(chunk, 0); return; }
+            finished = true; inspecting = false;
+            $('busy').classList.add('hidden');
+            updateStats(); updateUI(); updateNav(); invalidate(false);
+            flyTo(homeView, 900);
+            showResults();
+        }
+        setTimeout(chunk, 30);
+    }
+
+    function computeIoU(g) {
+        var actual = shapeOf(g);
+        var cen = d3.geoCentroid(actual);
+        var P = d3.geoAzimuthalEqualArea().rotate([-cen[0], -cen[1]]).scale(1).translate([0, 0]).precision(0.3);
+        var b = d3.geoPath(P).bounds(actual);
+        var x0 = b[0][0], y0 = b[0][1], x1 = b[1][0], y1 = b[1][1];
+        g.strokes.forEach(function (s) {
+            s.pts.forEach(function (pt) {
+                var q = P(pt); if (!q || !isFinite(q[0]) || !isFinite(q[1])) return;
+                x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+            });
+        });
+        var S = 300, pad = 12;
+        var sc = Math.min((S - 2 * pad) / Math.max(x1 - x0, 1e-9), (S - 2 * pad) / Math.max(y1 - y0, 1e-9));
+        P.scale(sc).translate([S / 2 - sc * (x0 + x1) / 2, S / 2 - sc * (y0 + y1) / 2]);
+
+        var cA = document.createElement('canvas'); cA.width = cA.height = S;
+        var cB = document.createElement('canvas'); cB.width = cB.height = S;
+        var a = cA.getContext('2d'), c = cB.getContext('2d');
+        a.fillStyle = '#000'; a.beginPath(); d3.geoPath(P, a)(actual); a.fill();
+        c.fillStyle = '#000';
+        g.strokes.forEach(function (s) {
+            c.beginPath();
+            var started = false;
+            s.pts.forEach(function (pt) {
+                var q = P(pt); if (!q || !isFinite(q[0])) return;
+                if (!started) { c.moveTo(q[0], q[1]); started = true; } else c.lineTo(q[0], q[1]);
+            });
+            c.closePath(); c.fill('nonzero');
+        });
+        var dA = a.getImageData(0, 0, S, S).data, dB = c.getImageData(0, 0, S, S).data;
+        var inter = 0, uni = 0;
+        for (var i = 3; i < dA.length; i += 4) {
+            var A = dA[i] > 127, B = dB[i] > 127;
+            if (A && B) inter++;
+            if (A || B) uni++;
+        }
+        return uni ? inter / uni : 0;
+    }
+
+    function inspect(g) {
+        active = g; inspecting = true;
+        flyTo({ lon: g.lon, lat: g.lat, k: countryK(g) }, 900);
+        updateUI(); updateNav(); fxDirty = true;
+    }
+
+    /* ───────── Oberfläche ───────── */
+    function updateStats() {
+        var saved = game.filter(function (g) { return g.saved; }).length;
+        $('st-done').textContent = saved + '/' + game.length;
+        if (finished) {
+            $('st-score-wrap').classList.remove('hidden');
+            $('st-score').textContent = game.reduce(function (a, g) { return a + (g.score || 0); }, 0);
+        }
+    }
+    function verdict(s) { return s >= 90 ? 'Hervorragend' : s >= 70 ? 'Sehr gut' : s >= 45 ? 'Solide' : s >= 20 ? 'Ausbaufähig' : 'Weit daneben'; }
+
+    function updateUI() {
+        var task = $('task');
+        task.className = 'hud task';
+        if (finished) {
+            if (active && inspecting) {
+                task.className = 'hud task ' + tier(active.score);
+                task.innerHTML = '<div class="name">' + esc(active.name) + '</div>' +
+                    '<div class="res"><span class="pts">' + active.score + '</span><span class="pct">Punkte · ' + (active.saved ? active.pct + ' % Übereinstimmung' : 'nicht gezeichnet') + '</span></div>' +
+                    '<div class="sub"><b>' + (active.saved ? verdict(active.score) : 'Nicht gezeichnet') + '</b></div>';
+            } else {
+                var tot = game.reduce(function (a, g) { return a + (g.score || 0); }, 0);
+                task.className = 'hud task mini';
+                task.innerHTML = '<div class="name sm">Auswertung</div><div class="sub">' + tot + ' von ' + game.length * 100 + ' Punkten · Land antippen</div>';
+            }
+        } else if (!active) {
+            task.className = 'hud task mini';
+            task.innerHTML = '<div class="name sm">Wähle ein Land</div>';
+        } else {
+            task.innerHTML = '<div class="name">' + esc(active.name) + '</div>';
+        }
+
+        var drawing = !!active && !finished;
+        $('b-undo').classList.toggle('hidden', !drawing);
+        $('b-clear').classList.toggle('hidden', !drawing);
+        $('b-skip').classList.toggle('hidden', !drawing || ORDER !== 'random');
+        $('b-save').classList.toggle('hidden', !drawing);
+        $('b-result').classList.toggle('hidden', !finished);
+        $('b-undo').disabled = !strokes.length;
+        $('b-clear').disabled = !strokes.length;
+        $('b-save').disabled = !strokes.length;
+        $('finish').classList.toggle('hidden', finished);
+        fx.style.cursor = canDraw() ? 'crosshair' : '';
+    }
+
+    function setNav(open) {
+        navOpen = open;
+        $('nav').classList.toggle('collapsed', !open);
+        $('nav-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    $('nav-toggle').addEventListener('click', function () { setNav(!navOpen); });
+
+    function updateNav() {
+        var q = filterText.trim().toLowerCase();
+        var list = game.filter(function (g) { return !q || g.name.toLowerCase().indexOf(q) >= 0 || g.cap.toLowerCase().indexOf(q) >= 0; });
+        var saved = game.filter(function (g) { return g.saved; }).length;
+        $('nav-count').textContent = saved + '/' + game.length;
+        var cur = $('nav-cur');
+        cur.innerHTML = active ? '<b>' + esc(active.name) + '</b>' : (finished ? 'Auswertung' : (ORDER === 'free' ? 'Land wählen' : ''));
+        var box = $('chips');
+        box.innerHTML = '';
+        if (!list.length) { box.innerHTML = '<div class="empty">Kein Land gefunden.</div>'; return; }
+        list.forEach(function (g) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            var cls = 'chip';
+            if (g === active) cls += ' active';
+            if (finished) cls += ' ' + tier(g.score || 0);
+            else if (g.saved) cls += ' saved';
+            b.className = cls;
+            b.textContent = (!finished && g.saved ? '✓ ' : '') + g.name;
+            b.disabled = !finished && ORDER !== 'free';
+            b.addEventListener('click', function () { pick(g); });
+            box.appendChild(b);
+        });
+    }
+    $('q').addEventListener('input', function (e) { filterText = e.target.value; updateNav(); });
+    $('b-rand').addEventListener('click', function () {
+        var open = game.filter(function (g) { return !g.saved && g !== active; });
+        if (!open.length) { toast('Alle Länder sind gespeichert.'); return; }
+        pick(open[Math.floor(Math.random() * open.length)]);
+    });
+    if (ORDER !== 'free') $('b-rand').classList.add('hidden');
+
+    /* Ergebnis */
+    function showResults() {
+        var sum = game.reduce(function (a, g) { return a + (g.score || 0); }, 0);
+        $('m-score').textContent = sum;
+        $('m-max').textContent = game.length * 100;
+        var drawn = game.filter(function (g) { return g.saved; });
+        var avg = drawn.length ? Math.round(drawn.reduce(function (a, g) { return a + g.score; }, 0) / drawn.length) : 0;
+        $('m-sub').textContent = drawn.length + ' von ' + game.length + ' Ländern gezeichnet · Ø ' + avg + ' Punkte pro gezeichnetem Land';
+        var rows = game.slice().sort(function (a, b) { return b.score - a.score; });
+        $('m-list').innerHTML = rows.map(function (g) {
+            var col = g.score >= 70 ? '#16a34a' : g.score >= 40 ? '#d97706' : '#dc2626';
+            return '<div class="rrow"><div><span>' + esc(g.name) + '</span><div class="bar"><i style="width:' + g.score + '%;background:' + col + '"></i></div></div><div class="v">' + g.score + '</div></div>';
+        }).join('');
+        $('modal').classList.remove('hidden');
+    }
+    $('m-back').addEventListener('click', function () { $('modal').classList.add('hidden'); });
+    $('m-again').addEventListener('click', function () { window.location.href = 'globe-quiz-setup.html'; });
+
+    /* ───────── Start ───────── */
+    var ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(wrap); else window.addEventListener('resize', resize);
+
+    setNav(ORDER === 'free');
+    updateStats(); updateNav(); updateUI();
+    resize();
+    ready = true;
+    $('loading').classList.add('hidden');
+    requestAnimationFrame(frame);
+
+    view.lon = homeView.lon + 70; view.lat = 18; view.k = clamp(hMin * 0.85, kMin, kMax);
+    applyProj();
+    flyTo(homeView, 1500, function () {
+        if (ORDER === 'random') { var n = nextRandom(); if (n) startCountry(n); }
+    });
+
+    window.__globe = { view: view, game: game, proj: proj, shapeOf: shapeOf,
+        getActive: function () { return active; }, getStrokes: function () { return strokes; },
+        isFinished: function () { return finished; },
+        timeBase: function (low) { var t = performance.now(); drawBase(low); return performance.now() - t; } };
+})();
+</script>
+</body>
+</html>
